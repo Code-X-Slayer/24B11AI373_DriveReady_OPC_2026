@@ -8,9 +8,12 @@ authors = [
 ]
 requires-python = ">=3.14,<4.0"
 dependencies = [
+    "google-auth>=2.63.1",
+    "gspread>=6.2.1",
     "langchain>=1.5.2",
     "langchain-groq>=1.2.1",
     "python-dotenv>=1.2.4",
+    "supabase>=2.34.1",
 ]
 
 [project.scripts]
