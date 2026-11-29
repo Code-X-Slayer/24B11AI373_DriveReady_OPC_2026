@@ -1,0 +1,24 @@
+[project]
+name = "24b11ai373-driveready-opc-2026"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Code-X-Slayer", email = "karthikryali2007@gmail.com" }
+]
+requires-python = ">=3.14,<4.0"
+dependencies = [
+    "langchain>=1.5.2",
+    "langchain-groq>=1.2.1",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+24b11ai373-driveready-opc-2026 = "_24b11ai373_driveready_opc_2026:main"
+
+[tool.uv.build-backend]
+module-name = "_24b11ai373_driveready_opc_2026"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
