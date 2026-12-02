@@ -38,6 +38,9 @@ Supported statuses are:
 | [Day-04](./Day-04/) | Tools and databases | Pydantic, LangChain tools, Supabase |
 | [Day-05](./Day-05/) | Memory and RAG | ChromaDB, embeddings, `thread_id` |
 | [Day-06](./Day-06/) | Workflows | LangGraph nodes, routing and state |
+| [Day-07](./Day-07/) | Owner approval | Human approval interrupt and checkpoint resume |
+| [Day-08](./Day-08/) | Agent supervisor | Supervisor routing, role hand-offs and approval |
+| [Day-09](./Day-09/) | Inbox and adapters | Read-only Gmail intake, Supabase and optional Sheets mirror |
 
 Each day has its own README and `task.py` implementation.
 
@@ -86,7 +89,7 @@ SUPABASE_KEY=your_supabase_anon_or_public_key
 ```
 
 The Groq key is needed for model calls. The Supabase variables are required by
-the Day 4, 5 and 6 implementations.
+the Day 4–9 save workflows.
 
 Keep `.env` private. It is excluded by `.gitignore`.
 
@@ -101,10 +104,17 @@ uv run python Day-03/task.py
 uv run python Day-04/task.py
 uv run python Day-05/task.py
 uv run python Day-06/task.py
+uv run python Day-07/task.py
+uv run python Day-08/task.py
+uv run python Day-09/task.py
 ```
 
 Day 1 to Day 3 can run without database configuration. Day 4 to Day 6 require
 a valid Supabase project and `.env` configuration.
+Days 7 and 8 require Groq and Supabase configuration. Day 9 additionally
+requires Gmail IMAP credentials; Google Sheets is optional and uses a service
+account credential file, not a Google Cloud API key. See the day-specific
+READMEs for setup details.
 
 ## Example learning path
 
@@ -114,6 +124,10 @@ a valid Supabase project and `.env` configuration.
 4. **Day 4:** Extract Pydantic models, create tools and save records to Supabase.
 5. **Day 5:** Add semantic fact retrieval and isolated conversation memory.
 6. **Day 6:** Route messages through a LangGraph workflow.
+7. **Day 7:** Pause before saving an application until an owner approves it.
+8. **Day 8:** Route Mail2Track requests through a supervisor and focused roles.
+9. **Day 9:** Read unread Gmail messages without changing the mailbox, then
+   optionally mirror approved Supabase records to Google Sheets.
 
 ## Supabase setup
 
@@ -140,6 +154,14 @@ the saved-record workflows.
 - Do not commit API keys or database credentials.
 - Generated SQLite databases and virtual environments are ignored.
 
+## Tests
+
+Run the focused Day 7–9 regression tests from the repository root:
+
+```bash
+uv run python -m unittest discover -s tests -v
+```
+
 ## Repository documentation
 
 For detailed implementation notes, generated output and test results, open:
@@ -150,6 +172,9 @@ For detailed implementation notes, generated output and test results, open:
 - [Day 4 README](./Day-04/README.md)
 - [Day 5 README](./Day-05/README.md)
 - [Day 6 README](./Day-06/README.md)
+- [Day 7 README](./Day-07/README.md)
+- [Day 8 README](./Day-08/README.md)
+- [Day 9 README](./Day-09/README.md)
 
 ## Author
 
