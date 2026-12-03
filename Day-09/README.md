@@ -1,11 +1,16 @@
 # Day 9 - Mail2Track inbox and storage adapters
 
+The original one-shot importer remains available as `task.py`. The Streamlit
+dashboard uses a sidebar to switch between a calendar, email review/manual
+application entry, and saved chat sessions. It opens in isolated synthetic
+demo mode; switch off Demo mode before using Gmail or Supabase.
+
 ## Gmail inbox intake
 
 The one-shot importer connects to Gmail over IMAP, selects the configured folder
 in read-only mode, and fetches only unread messages using `BODY.PEEK[]`. It does
 not mark messages read, delete them, move them, or process attachments. The
-default limit is 20 messages per run. A local subject/body filter looks for
+default limit is 30 messages per run. A local subject/body filter looks for
 personal application lifecycle updates and excludes common job digests,
 newsletters, courses, and promotions before sending a message to the model.
 Email text is treated as untrusted input, and extracted application details
@@ -22,8 +27,11 @@ file. Enable IMAP for the account before running:
 MAIL_USERNAME=you@gmail.com
 MAIL_APP_PASSWORD=your_gmail_app_password
 MAIL_FOLDER=INBOX
-MAIL_MAX_MESSAGES=20
+MAIL_MAX_MESSAGES=30
 ```
+
+`MAIL_USERNAME` must be the full Gmail address. Enable IMAP and use a Google
+App Password, not your normal account password.
 
 Run from the repository root:
 
@@ -70,18 +78,3 @@ If both Sheets settings are absent, approved records are saved to Supabase only.
 If only one setting is present, or a configured mirror fails, the workflow
 reports the configuration/mirror error and does not claim that both stores were
 updated.
-
-
-## Output
-```
-Found 20 unread email(s); 3 look application-related. Mailbox was opened read-only.
-
-Email 1: We saved these roles just for you! — Jia from Unstop <noreply@unstop.news>
-Mail2Track: Skipped: this email doesn't appear to be a personal application update.
-
-Email 2: Ryali Venkata Sri Vijay Karthik, Urgent Requirement for the role of Intern — Naukri <recommendationnc@naukri.com>
-Mail2Track: Skipped: this email doesn't appear to be a personal application update.
-
-Email 3: Grab PPIs & Full-Time Roles with L’Oréal via Brandstorm 2027 — Team Unstop <noreply@unstop.news>
-Mail2Track: Skipped: this email doesn't appear to be a personal application update.
-```
