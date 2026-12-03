@@ -41,6 +41,7 @@ Supported statuses are:
 | [Day-07](./Day-07/) | Owner approval | Human approval interrupt and checkpoint resume |
 | [Day-08](./Day-08/) | Agent supervisor | Supervisor routing, role hand-offs and approval |
 | [Day-09](./Day-09/) | Inbox and adapters | Read-only Gmail intake, Supabase and optional Sheets mirror |
+| [Mail2Track app](./app.py) | Simple inbox dashboard | Daily email scan, review queue, summaries and calendar |
 
 Each day has its own README and `task.py` implementation.
 
@@ -86,10 +87,17 @@ Create a `.env` file in the repository root:
 GROQ_API_KEY=your_groq_api_key
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_KEY=your_supabase_anon_or_public_key
+MAIL_USERNAME=you@gmail.com
+MAIL_APP_PASSWORD=your_gmail_app_password
+MAIL_MAX_MESSAGES=30
 ```
 
 The Groq key is needed for model calls. The Supabase variables are required by
-the Day 4–9 save workflows.
+the Day 4–9 save workflows. The dashboard also reads Gmail using the
+`MAIL_USERNAME` and `MAIL_APP_PASSWORD` settings described in the Day 9 README.
+Enable IMAP in Gmail and use a Google App Password (not your normal Gmail
+password). Its local summaries are stored in the ignored `mail2track_inbox.db`
+file.
 
 Keep `.env` private. It is excluded by `.gitignore`.
 
@@ -108,6 +116,33 @@ uv run python Day-07/task.py
 uv run python Day-08/task.py
 uv run python Day-09/task.py
 ```
+
+Launch the Mail2Track dashboard from the repository root with:
+
+```bash
+uv run streamlit run app.py
+```
+
+The dashboard opens in **Demo mode** by default (no Gmail scan or Supabase
+access). It creates five clearly synthetic email examples in the separate
+local `mail2track_demo.db`: three
+preselected/stored applications (rejected, shortlisted for round two, and
+interview scheduled), one job listing, and one digest. Demo data is never
+written to your real Supabase table. The dashboard calendar highlights today
+and shows dates for selected demo applications. Use the chat at the bottom to
+ask Groq to summarize the stored examples.
+
+Turn off **Demo mode** in the sidebar to use Gmail and Supabase. In live mode,
+the dashboard checks recent mail on startup and every 24 hours while it stays
+running. Only click **Save selected applications to Supabase** after reviewing
+the fields. The sidebar separates **Calendar**, **Emails & applications**
+(including a manual Add an application form), and **Chats**. Chat sessions and
+messages are saved locally, can be revisited from the sidebar, and use stored
+email summaries to answer questions or create interview-preparation plans.
+In live mode, Gmail scanning runs in the background on startup and every 24
+hours while the app stays running. Use **Scan inbox now** for an immediate
+scan. It checks up to `MAIL_MAX_MESSAGES` (30 by default) recent messages and
+never changes Gmail read/unread flags.
 
 Day 1 to Day 3 can run without database configuration. Day 4 to Day 6 require
 a valid Supabase project and `.env` configuration.

@@ -49,3 +49,39 @@ class ApplicationDraft(BaseModel):
         if self.status is None:
             missing.append("status")
         return missing
+
+
+class EmailAnalysis(BaseModel):
+    """A concise classification and extraction for one email."""
+
+    category: Literal[
+        "application_update",
+        "job_listing",
+        "recruiting_newsletter",
+        "other",
+    ]
+    likely_application: bool = Field(
+        description="True only for a personal application update or a relevant job lead"
+    )
+    summary: str = Field(description="A brief, factual summary of the email")
+    application: ApplicationDraft | None = Field(
+        default=None,
+        description="One application record only; null for newsletters or job digests",
+    )
+    interview_date: str | None = Field(
+        default=None,
+        description="Interview date as YYYY-MM-DD, otherwise null",
+    )
+
+    @field_validator("interview_date")
+    @classmethod
+    def validate_interview_date(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        try:
+            date.fromisoformat(value)
+        except ValueError as error:
+            raise ValueError(
+                "interview_date must be YYYY-MM-DD or null"
+            ) from error
+        return value

@@ -15,6 +15,8 @@ class InboxMessage:
     subject: str
     sender: str
     body: str
+    message_id: str = ""
+    received_at: str = ""
 
 
 APPLICATION_SUBJECT_EXCLUSIONS = (
@@ -49,6 +51,35 @@ APPLICATION_UPDATE_SIGNALS = (
     "we regret to inform",
     "application was rejected",
     "rejected your application",
+)
+
+JOB_EMAIL_SUBJECT_EXCLUSIONS = (
+    "last chance",
+    "free ",
+    "free!",
+    "premium",
+    "aptitude",
+    "course",
+    "prepare for",
+    "discount",
+    "webinar",
+)
+
+JOB_EMAIL_SUBJECT_SIGNALS = (
+    "application",
+    "applied",
+    "interview",
+    "shortlisted",
+    "job",
+    "intern",
+    "recruit",
+    "offer",
+    "hiring",
+    "deadline",
+    "opening",
+    "vacancy",
+    "position",
+    "career",
 )
 
 
@@ -96,6 +127,8 @@ def parse_message(raw_message: bytes) -> InboxMessage:
         subject=str(message.get("subject", "")),
         sender=str(message.get("from", "")),
         body=body,
+        message_id=str(message.get("message-id", "")).strip(),
+        received_at=str(message.get("date", "")).strip(),
     )
 
 
@@ -108,12 +141,24 @@ def is_application_related(message: InboxMessage) -> bool:
     return any(signal in searchable_text for signal in APPLICATION_UPDATE_SIGNALS)
 
 
-def fetch_unread_messages(
+def is_job_related(message: InboxMessage) -> bool:
+    subject = message.subject.casefold()
+    if any(signal in subject for signal in JOB_EMAIL_SUBJECT_EXCLUSIONS):
+        return False
+    if any(signal in subject for signal in JOB_EMAIL_SUBJECT_SIGNALS):
+        return True
+
+    searchable_text = message.body.casefold()
+    return any(signal in searchable_text for signal in APPLICATION_UPDATE_SIGNALS)
+
+
+def _fetch_messages(
     *,
     limit: int | None = None,
+    search_criterion: str,
     imap_factory: Callable[..., imaplib.IMAP4_SSL] = imaplib.IMAP4_SSL,
 ) -> list[InboxMessage]:
-    """Fetch unread Gmail messages without changing mailbox flags or contents."""
+    """Fetch a bounded set of Gmail messages without changing mailbox state."""
     load_dotenv()
     username = os.getenv("MAIL_USERNAME")
     password = os.getenv("MAIL_APP_PASSWORD")
@@ -125,7 +170,7 @@ def fetch_unread_messages(
 
     try:
         message_limit = (
-            int(os.getenv("MAIL_MAX_MESSAGES", "20")) if limit is None else limit
+            int(os.getenv("MAIL_MAX_MESSAGES", "30")) if limit is None else limit
         )
     except ValueError as error:
         raise ValueError("MAIL_MAX_MESSAGES must be a positive integer.") from error
@@ -149,9 +194,9 @@ def fetch_unread_messages(
             raise RuntimeError(
                 "Could not open the configured mailbox in read-only mode."
             )
-        status, data = connection.search(None, "UNSEEN")
+        status, data = connection.search(None, search_criterion)
         if status != "OK":
-            raise RuntimeError("Could not search for unread email.")
+            raise RuntimeError("Could not search the configured mailbox.")
 
         message_ids = (data[0] or b"").split()[-message_limit:]
         messages = []
@@ -177,3 +222,29 @@ def fetch_unread_messages(
             connection.logout()
         except imaplib.IMAP4.error:
             pass
+
+
+def fetch_unread_messages(
+    *,
+    limit: int | None = None,
+    imap_factory: Callable[..., imaplib.IMAP4_SSL] = imaplib.IMAP4_SSL,
+) -> list[InboxMessage]:
+    """Fetch unread email without changing mailbox flags or contents."""
+    return _fetch_messages(
+        limit=limit,
+        search_criterion="UNSEEN",
+        imap_factory=imap_factory,
+    )
+
+
+def fetch_recent_messages(
+    *,
+    limit: int | None = None,
+    imap_factory: Callable[..., imaplib.IMAP4_SSL] = imaplib.IMAP4_SSL,
+) -> list[InboxMessage]:
+    """Fetch recent read or unread email without changing mailbox state."""
+    return _fetch_messages(
+        limit=limit,
+        search_criterion="ALL",
+        imap_factory=imap_factory,
+    )
